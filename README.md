@@ -139,4 +139,15 @@ O custo de busca e inserção depende só do tamanho da palavra, e não da quant
 
 ## Funcionalidades extras
 
-_(a atualizar)_
+## Funcionalidades extras
+
+Além das operações principais exigidas, foram implementadas algumas funcionalidades para melhorar a organização, a utilização e a confiabilidade do programa:
+
+- **Normalização de palavras:** converte automaticamente os caracteres para minúsculas e remove espaços nas extremidades, evitando o cadastro de palavras duplicadas por diferenças de escrita.
+- **Validação de entradas:** impede a inserção de palavras vazias ou de expressões com espaços entre palavras.
+- **Verificação de palavras existentes:** o método `existe_palavra()` permite verificar se uma palavra completa está cadastrada, diferenciando-a de um prefixo.
+- **Sugestões em ordem alfabética:** organiza as palavras encontradas durante o autocompletar, facilitando a visualização dos resultados.
+- **Limite personalizável de sugestões:** permite definir quantas palavras o autocompletar deve retornar, mantendo três sugestões como padrão.
+- **Confirmação de aprendizado:** solicita a autorização do usuário antes de cadastrar uma palavra desconhecida, evitando inserções indesejadas.
+- **Listagem completa das palavras:** disponibiliza uma opção no menu para visualizar todas as palavras armazenadas na árvore.
+- **Salvamento em caso de interrupção:** utiliza um bloco `finally` para executar o salvamento mesmo quando o programa é interrompido pelo usuário com `Ctrl+C`.
