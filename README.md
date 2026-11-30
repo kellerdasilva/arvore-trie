@@ -22,6 +22,7 @@ Programa interativo de terminal que mantém um dicionário de palavras em memór
 | `main.py` | Interface de terminal (menu, busca, aprendizado, remoção, persistência) |
 | `dicionario.txt` | Dicionário de palavras, uma por linha, no formato `palavra;frequencia` |
 | `README.md` | Esta documentação |
+| `.gitignore` | Lista de arquivos e pastas que o Git não deve versionar |
 
 ## Como executar
 
@@ -50,6 +51,59 @@ O arquivo `dicionario.txt` deve estar na mesma pasta de onde o programa é execu
 - **3 - Listar todas as palavras:** mostra todas as palavras da árvore, em ordem alfabética, com suas frequências.
 - **4 - Remover palavra:** remove uma palavra cadastrada.
 - **0 - Salvar e sair:** grava o dicionário em `dicionario.txt` e encerra.
+
+### Exemplo de uso
+
+Com o `dicionario.txt` inicial (77 palavras, todas com frequência 0):
+
+```
+77 palavra(s) carregada(s) de dicionario.txt.
+Opção: 1
+Digite o prefixo: ca
+Sugestões (mais consultadas primeiro):
+  1 - cabelo (consultas: 0)
+  2 - cachorro (consultas: 0)
+  3 - cadeira (consultas: 0)
+Número da sugestão escolhida (Enter para pular): 2
+Consulta registrada.
+
+Opção: 1
+Digite o prefixo: cad
+Sugestões (mais consultadas primeiro):
+  1 - cadeira (consultas: 0)
+  2 - caderno (consultas: 0)
+Número da sugestão escolhida (Enter para pular): 2
+Consulta registrada.
+
+Opção: 1
+Digite o prefixo: cad
+Sugestões (mais consultadas primeiro):
+  1 - caderno (consultas: 1)
+  2 - cadeira (consultas: 0)
+Número da sugestão escolhida (Enter para pular): 1
+Consulta registrada.
+
+Opção: 1
+Digite o prefixo: ca
+Sugestões (mais consultadas primeiro):
+  1 - caderno (consultas: 2)
+  2 - cachorro (consultas: 1)
+  3 - cabelo (consultas: 0)
+Número da sugestão escolhida (Enter para pular):
+
+Opção: 1
+Digite o prefixo: zebra
+Nenhuma palavra conhecida começa com 'zebra'.
+Deseja que o sistema aprenda esta palavra? (s/n): s
+Palavra 'zebra' aprendida.
+
+Opção: 4
+Digite a palavra a remover: zebra
+Palavra removida.
+
+Opção: 0
+77 palavra(s) salva(s) em dicionario.txt.
+```
 
 ## Como a Trie funciona
 
@@ -161,5 +215,6 @@ Além das operações principais exigidas, foram implementadas as duas melhorias
 ## Limitações
 
 - Letras acentuadas são tratadas como caracteres diferentes das letras sem acento (`acao` e `ação` são palavras distintas).
+- A ordem alfabética segue a tabela de caracteres, então, em uma mesma posição, as letras acentuadas vêm depois das letras sem acento (por exemplo, `lápide` aparece depois de `livro`).
 - A frequência só aumenta quando o usuário escolhe uma sugestão; digitar uma palavra completa sem escolher a sugestão não conta como consulta.
 - As alterações só são gravadas ao encerrar o programa; se ele for fechado de forma abrupta (por exemplo, fechando a janela), as alterações da sessão se perdem.
