@@ -34,8 +34,10 @@ def buscar_e_aprender(trie):
         print("Nenhuma palavra conhecida começa com '" + entrada + "'.")
         resposta = input("Deseja que o sistema aprenda esta palavra? (s/n): ").strip().lower()
         if resposta == "s":
-            trie.inserir(entrada)
-            print("Palavra '" + entrada + "' aprendida.")
+            if trie.inserir(entrada):
+                print("Palavra '" + entrada + "' aprendida.")
+            else:
+                print("Não foi possível aprender '" + entrada + "' (o caractere ';' não é permitido).")
 
 # Insere uma palavra digitada diretamente
 def inserir_palavra(trie):
@@ -43,7 +45,7 @@ def inserir_palavra(trie):
     if trie.inserir(palavra):
         print("Palavra cadastrada.")
     else:
-        print("Não cadastrada (vazia, com espaços ou já existente).")
+        print("Não cadastrada (vazia, com espaços, com ';' ou já existente).")
 
 # Remove uma palavra cadastrada
 def remover_palavra(trie):
@@ -63,6 +65,7 @@ def listar_todas(trie):
         for palavra in palavras:
             print("  - " + palavra + " (consultas: " + str(trie.obter_frequencia(palavra)) + ")")
 
+# Função principal: carrega o dicionário, exibe o menu e salva ao encerrar
 def main():
     trie = Trie()
 

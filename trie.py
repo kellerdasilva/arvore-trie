@@ -111,12 +111,8 @@ class Trie:
         for caractere in no.filhos:
             self._coletar_com_frequencia(no.filhos[caractere], prefixo + caractere, resultado)
     
-    # Coleta todas as palavras a partir de um nó (busca em profundidade)
-    def _coletar_palavras(self, no, prefixo, resultado, limite=None):
-        # Se já atingiu o limite de palavras desejado, interrompe a busca
-        if limite is not None and len(resultado) >= limite:
-            return
-
+    # Coleta todas as palavras a partir de um nó, em ordem alfabética (busca em profundidade)
+    def _coletar_palavras(self, no, prefixo, resultado):
         # Se o nó atual marca o fim de uma palavra, adiciona o prefixo acumulado ao resultado
         if no.eh_fim_de_palavra:
             resultado.append(prefixo)
@@ -125,11 +121,7 @@ class Trie:
         for caractere in sorted(no.filhos):
 
             # Chama a função para o filho, acrescentando o caractere ao prefixo
-            self._coletar_palavras(no.filhos[caractere], prefixo + caractere, resultado, limite)
-
-            # Interrompe o laço se o limite já foi atingido
-            if limite is not None and len(resultado) >= limite:
-                return
+            self._coletar_palavras(no.filhos[caractere], prefixo + caractere, resultado)
     
     # Carrega as palavras do arquivo para a Trie
     def carregar_dicionario(self, caminho="dicionario.txt"):
@@ -141,7 +133,7 @@ class Trie:
         total = 0
 
         # Abre o arquivo para leitura
-        with open(caminho, "r", encoding="utf-8") as arquivo:
+        with open(caminho, "r", encoding="utf-8-sig") as arquivo:
 
             # Lê o arquivo linha por linha
             for linha in arquivo:
