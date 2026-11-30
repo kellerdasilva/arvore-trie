@@ -1,5 +1,5 @@
-amor
-amarelo
-casa
-carro
-cachorro
+amarelo;0
+amor;0
+cachorro;0
+carro;0
+casa;0
