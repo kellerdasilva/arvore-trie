@@ -17,9 +17,18 @@ def buscar_e_aprender(trie):
     sugestoes = trie.autocompletar(entrada, 3)
 
     if len(sugestoes) > 0:
-        print("Sugestões:")
-        for palavra in sugestoes:
-            print("  -", palavra)
+        print("Sugestões (mais consultadas primeiro):")
+        for i in range(len(sugestoes)):
+            palavra = sugestoes[i]
+            print("  " + str(i + 1) + " - " + palavra + " (consultas: " + str(trie.obter_frequencia(palavra)) + ")")
+
+        # Escolher uma sugestão conta como uma consulta à palavra
+        escolha = input("Número da sugestão escolhida (Enter para pular): ").strip()
+        if escolha.isdigit() and 1 <= int(escolha) <= len(sugestoes):
+            trie.registrar_consulta(sugestoes[int(escolha) - 1])
+            print("Consulta registrada.")
+        elif escolha != "":
+            print("Escolha inválida; nenhuma consulta registrada.")
     else:
         # Termo inexistente: o sistema aprende a nova palavra
         print("Nenhuma palavra conhecida começa com '" + entrada + "'.")
@@ -27,7 +36,6 @@ def buscar_e_aprender(trie):
         if resposta == "s":
             trie.inserir(entrada)
             print("Palavra '" + entrada + "' aprendida.")
-
 
 # Insere uma palavra digitada diretamente
 def inserir_palavra(trie):
@@ -37,6 +45,13 @@ def inserir_palavra(trie):
     else:
         print("Não cadastrada (vazia, com espaços ou já existente).")
 
+# Remove uma palavra cadastrada
+def remover_palavra(trie):
+    palavra = input("Digite a palavra a remover: ")
+    if trie.remover(palavra):
+        print("Palavra removida.")
+    else:
+        print("Palavra não encontrada.")
 
 # Lista todas as palavras da árvore
 def listar_todas(trie):
@@ -46,8 +61,7 @@ def listar_todas(trie):
     else:
         print(str(len(palavras)) + " palavra(s):")
         for palavra in palavras:
-            print("  -", palavra)
-
+            print("  - " + palavra + " (consultas: " + str(trie.obter_frequencia(palavra)) + ")")
 
 def main():
     trie = Trie()
@@ -62,6 +76,7 @@ def main():
             print("1 - Buscar / autocompletar")
             print("2 - Inserir palavra")
             print("3 - Listar todas as palavras")
+            print("4 - Remover palavra")
             print("0 - Salvar e sair")
             opcao = input("Opção: ").strip()
 
@@ -71,6 +86,8 @@ def main():
                 inserir_palavra(trie)
             elif opcao == "3":
                 listar_todas(trie)
+            elif opcao == "4":
+                remover_palavra(trie)
             elif opcao == "0":
                 break
             else:
@@ -81,7 +98,6 @@ def main():
         # Salva o dicionário ao encerrar
         salvas = trie.salvar_dicionario(ARQUIVO)
         print(str(salvas) + " palavra(s) salva(s) em " + ARQUIVO + ".")
-
 
 if __name__ == "__main__":
     main()

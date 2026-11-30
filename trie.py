@@ -9,6 +9,7 @@ class NoTrie:
     def __init__(self):
         self.filhos = {}  # Dicionário que armazena os caracteres seguintes
         self.eh_fim_de_palavra = False  # Indica se o nó termina uma palavra
+        self.frequencia = 0  # Quantas vezes a palavra foi escolhida nas sugestões (só vale no fim de palavra)
 
 
 # Classe responsável pela Árvore Trie
@@ -22,8 +23,8 @@ class Trie:
         # Remove espaços nas extremidades e padroniza as letras
         palavra = self.normalizar(palavra)
 
-        # Rejeita palavras vazias ou com espaços no meio (a Trie guarda uma palavra por vez)
-        if palavra == "" or len(palavra.split()) > 1:
+        # Rejeita palavras vazias, com espaços no meio ou com ";" (separador do arquivo)
+        if palavra == "" or len(palavra.split()) > 1 or ";" in palavra:
             return False
 
         # Começa a inserção a partir da raiz
@@ -73,7 +74,8 @@ class Trie:
         # Retorna o nó correspondente ao último caractere do prefixo
         return no_atual
     
-    # Retorna até 'limite' palavras que começam com o prefixo (ou lista vazia se não houver nenhuma)
+    # Retorna até 'limite' palavras que começam com o prefixo, das mais consultadas para as menos
+    # (empates em ordem alfabética). Lista vazia se não houver nenhuma.
     def autocompletar(self, prefixo, limite=3):
         # Padroniza o prefixo
         prefixo = self.normalizar(prefixo)
@@ -81,14 +83,33 @@ class Trie:
         # Localiza o nó correspondente ao último caractere do prefixo
         no_prefixo = self.buscar_prefixo(prefixo)
 
-        # Lista que receberá as sugestões
-        resultado = []
+        # Se o prefixo não existe, não há sugestões
+        if no_prefixo is None:
+            return []
 
-        # Se o prefixo existe, coleta as palavras da subárvore a partir dele
-        if no_prefixo is not None:
-            self._coletar_palavras(no_prefixo, prefixo, resultado, limite)
+        # Coleta todas as palavras da subárvore junto com suas frequências
+        candidatas = []
+        self._coletar_com_frequencia(no_prefixo, prefixo, candidatas)
+
+        # Ordena por frequência (maior primeiro) e, em caso de empate, em ordem alfabética
+        candidatas.sort(key=lambda item: (-item[1], item[0]))
+
+        # Mantém só as 'limite' primeiras e devolve apenas as palavras
+        resultado = []
+        for palavra, frequencia in candidatas[:limite]:
+            resultado.append(palavra)
 
         return resultado
+
+    # Coleta (palavra, frequência) de todas as palavras a partir de um nó (busca em profundidade)
+    def _coletar_com_frequencia(self, no, prefixo, resultado):
+        # Se o nó atual marca o fim de uma palavra, guarda a palavra e sua frequência
+        if no.eh_fim_de_palavra:
+            resultado.append((prefixo, no.frequencia))
+
+        # Percorre todos os filhos, acrescentando o caractere ao prefixo
+        for caractere in no.filhos:
+            self._coletar_com_frequencia(no.filhos[caractere], prefixo + caractere, resultado)
     
     # Coleta todas as palavras a partir de um nó (busca em profundidade)
     def _coletar_palavras(self, no, prefixo, resultado, limite=None):
@@ -124,13 +145,21 @@ class Trie:
 
             # Lê o arquivo linha por linha
             for linha in arquivo:
+                # Cada linha tem o formato "palavra" ou "palavra;frequencia"
+                partes = linha.split(";")
 
                 # Normaliza a palavra lida
-                palavra = self.normalizar(linha)
+                palavra = self.normalizar(partes[0])
 
-                # Insere na árvore e conta se foi uma palavra nova
+                # Lê a frequência, se existir e for um número válido
+                frequencia = 0
+                if len(partes) > 1 and partes[1].strip().isdigit():
+                    frequencia = int(partes[1].strip())
+
+                # Insere na árvore; se for palavra nova, conta e restaura a frequência
                 if self.inserir(palavra):
                     total += 1
+                    self.buscar_prefixo(palavra).frequencia = frequencia
 
         return total
     
@@ -142,9 +171,9 @@ class Trie:
         # Abre o arquivo para escrita (sobrescreve o conteúdo anterior)
         with open(caminho, "w", encoding="utf-8") as arquivo:
 
-            # Grava uma palavra por linha
+            # Grava uma palavra por linha, no formato "palavra;frequencia"
             for palavra in palavras:
-                arquivo.write(palavra + "\n")
+                arquivo.write(palavra + ";" + str(self.obter_frequencia(palavra)) + "\n")
 
         return len(palavras)
     
@@ -182,6 +211,73 @@ class Trie:
 
         # Verifica se o último nó marca o fim de uma palavra
         return no_atual.eh_fim_de_palavra
+    
+    # Registra uma consulta à palavra (soma 1 à frequência); False se a palavra não existe
+    def registrar_consulta(self, palavra):
+        no = self.buscar_prefixo(palavra)
+
+        # O nó precisa existir e marcar o fim de uma palavra (e não ser só um prefixo)
+        if no is None or not no.eh_fim_de_palavra:
+            return False
+
+        no.frequencia += 1
+        return True
+
+    # Retorna a frequência da palavra (0 se ela não existir)
+    def obter_frequencia(self, palavra):
+        no = self.buscar_prefixo(palavra)
+
+        if no is None or not no.eh_fim_de_palavra:
+            return 0
+
+        return no.frequencia
+    
+    # Remove uma palavra da árvore (retorna True se removeu, False se não existia)
+    def remover(self, palavra):
+        # Remove espaços nas extremidades e padroniza as letras
+        palavra = self.normalizar(palavra)
+
+        # Rejeita palavra vazia
+        if palavra == "":
+            return False
+
+        # Guarda o caminho percorrido como pares (nó pai, caractere)
+        caminho = []
+        no_atual = self.raiz
+
+        # Percorre cada caractere da palavra
+        for caractere in palavra:
+
+            # Se o caractere não existir, a palavra não está cadastrada
+            if caractere not in no_atual.filhos:
+                return False
+
+            # Registra o passo e avança para o próximo nó
+            caminho.append((no_atual, caractere))
+            no_atual = no_atual.filhos[caractere]
+
+        # Se o último nó não marca o fim de uma palavra, ela não está cadastrada
+        if not no_atual.eh_fim_de_palavra:
+            return False
+
+        # Desmarca o fim de palavra e zera a frequência
+        no_atual.eh_fim_de_palavra = False
+        no_atual.frequencia = 0
+
+        # Poda: volta pelo caminho apagando os nós que ficaram sem utilidade
+        # (sem filhos e que não são fim de outra palavra)
+        while len(caminho) > 0:
+            no_pai, caractere = caminho.pop()
+            filho = no_pai.filhos[caractere]
+
+            # Para a poda ao encontrar um nó ainda necessário
+            if filho.eh_fim_de_palavra or len(filho.filhos) > 0:
+                break
+
+            # Apaga o nó desnecessário
+            del no_pai.filhos[caractere]
+
+        return True
     
     # Padroniza uma palavra (sem espaços nas extremidades e em minúsculas)
     def normalizar(self, palavra):
